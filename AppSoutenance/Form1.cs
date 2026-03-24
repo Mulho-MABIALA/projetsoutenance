@@ -25,105 +25,91 @@ namespace AppSoutenance
 
         private void InitializeUI()
         {
-            // Configuration du formulaire
             this.DoubleBuffered = true;
-            this.BackColor = UITheme.BackgroundColor;
 
-            // Style des zones de saisie avec bordures
+            // Carte : coins arrondis
+            pnlCard.Paint += PnlCard_Paint;
+
+            // Icone cercle
+            pnlIcon.Paint += PnlIcon_Paint;
+
+            // Champs de saisie
             StyleInputPanel(pnlEmail, txtEmail);
             StyleInputPanel(pnlPassword, txtPassword);
 
-            // Style du bouton de connexion
+            // Boutons
             ApplyModernButtonStyle(btnLogin, UITheme.PrimaryColor, UITheme.PrimaryDarkColor);
-
-            // Style du bouton Quitter
             ApplyOutlineButtonStyle(btnCancel);
 
-            // Effet de focus sur les TextBox
+            // Focus effects
             txtEmail.GotFocus += (s, e) => SetInputFocus(pnlEmail, true);
             txtEmail.LostFocus += (s, e) => SetInputFocus(pnlEmail, false);
             txtPassword.GotFocus += (s, e) => SetInputFocus(pnlPassword, true);
             txtPassword.LostFocus += (s, e) => SetInputFocus(pnlPassword, false);
 
-            // Validation
-            _validator = new FormValidator(this);
+            pnlEmail.Paint += InputPanel_Paint;
+            pnlPassword.Paint += InputPanel_Paint;
 
-            // Label d'erreur
+            _validator = new FormValidator(this);
             lblError.ForeColor = UITheme.DangerColor;
             lblError.Visible = false;
 
-            // Focus initial
             txtEmail.Focus();
-
-            // Peinture personnalisee des panels
-            pnlEmail.Paint += InputPanel_Paint;
-            pnlPassword.Paint += InputPanel_Paint;
-            pnlLeft.Paint += BrandPanel_Paint;
-            pnlMain.Paint += MainPanel_Paint;
         }
 
-        private void MainPanel_Paint(object sender, PaintEventArgs e)
+        private void PnlCard_Paint(object sender, PaintEventArgs e)
         {
-            // Coins arrondis pour le panel principal
             Panel panel = (Panel)sender;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            using (GraphicsPath path = UITheme.RoundedRect(new Rectangle(0, 0, panel.Width - 1, panel.Height - 1), 20))
+            using (GraphicsPath path = UITheme.RoundedRect(new Rectangle(0, 0, panel.Width - 1, panel.Height - 1), 16))
             {
                 panel.Region = new Region(path);
             }
         }
 
-        private void BrandPanel_Paint(object sender, PaintEventArgs e)
+        private void PnlIcon_Paint(object sender, PaintEventArgs e)
         {
             Panel panel = (Panel)sender;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            Rectangle rect = new Rectangle(0, 0, panel.Width, panel.Height);
+            Rectangle rect = new Rectangle(2, 2, panel.Width - 4, panel.Height - 4);
 
-            // Gradient de fond
-            using (LinearGradientBrush gradientBrush = new LinearGradientBrush(
+            using (LinearGradientBrush brush = new LinearGradientBrush(
                 rect,
                 UITheme.PrimaryColor,
                 UITheme.PrimaryDarkColor,
                 45f))
             {
-                e.Graphics.FillRectangle(gradientBrush, rect);
-            }
-
-            // Cercles decoratifs
-            using (SolidBrush circleBrush = new SolidBrush(Color.FromArgb(20, 255, 255, 255)))
-            {
-                e.Graphics.FillEllipse(circleBrush, -50, -50, 200, 200);
-                e.Graphics.FillEllipse(circleBrush, panel.Width - 100, panel.Height - 150, 250, 250);
-                e.Graphics.FillEllipse(circleBrush, panel.Width - 200, 100, 150, 150);
-            }
-
-            // Coins arrondis gauche
-            using (GraphicsPath path = CreateLeftRoundedRect(new Rectangle(0, 0, panel.Width, panel.Height - 1), 20))
-            {
-                panel.Region = new Region(path);
+                e.Graphics.FillEllipse(brush, rect);
             }
         }
 
-        private GraphicsPath CreateLeftRoundedRect(Rectangle bounds, int radius)
+        protected override void OnPaintBackground(PaintEventArgs e)
         {
-            GraphicsPath path = new GraphicsPath();
-            int diameter = radius * 2;
+            base.OnPaintBackground(e);
 
-            // Coin superieur gauche arrondi
-            path.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
-            // Ligne superieure
-            path.AddLine(bounds.Left + radius, bounds.Top, bounds.Right, bounds.Top);
-            // Cote droit (pas arrondi)
-            path.AddLine(bounds.Right, bounds.Top, bounds.Right, bounds.Bottom);
-            // Ligne inferieure
-            path.AddLine(bounds.Right, bounds.Bottom, bounds.Left + radius, bounds.Bottom);
-            // Coin inferieur gauche arrondi
-            path.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
-            path.CloseFigure();
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            return path;
+            Rectangle rect = new Rectangle(0, 0, this.Width, this.Height);
+
+            using (LinearGradientBrush brush = new LinearGradientBrush(
+                rect,
+                Color.FromArgb(79, 70, 229),
+                Color.FromArgb(49, 46, 129),
+                45f))
+            {
+                e.Graphics.FillRectangle(brush, rect);
+            }
+
+            // Cercles decoratifs
+            using (SolidBrush circleBrush = new SolidBrush(Color.FromArgb(18, 255, 255, 255)))
+            {
+                e.Graphics.FillEllipse(circleBrush, -100, -100, 350, 350);
+                e.Graphics.FillEllipse(circleBrush, this.Width - 180, this.Height - 180, 320, 320);
+                e.Graphics.FillEllipse(circleBrush, this.Width - 120, -60, 200, 200);
+                e.Graphics.FillEllipse(circleBrush, -60, this.Height - 120, 220, 220);
+            }
         }
 
         private void InputPanel_Paint(object sender, PaintEventArgs e)
@@ -132,22 +118,15 @@ namespace AppSoutenance
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
             Color borderColor = panel == pnlEmail ? _emailBorderColor : _passwordBorderColor;
-
             Rectangle rect = new Rectangle(0, 0, panel.Width - 1, panel.Height - 1);
 
             using (GraphicsPath path = UITheme.RoundedRect(rect, 10))
             {
-                // Fond
                 using (SolidBrush brush = new SolidBrush(Color.White))
-                {
                     e.Graphics.FillPath(brush, path);
-                }
 
-                // Bordure
                 using (Pen pen = new Pen(borderColor, borderColor == UITheme.PrimaryColor ? 2 : 1))
-                {
                     e.Graphics.DrawPath(pen, path);
-                }
             }
         }
 
@@ -178,23 +157,12 @@ namespace AppSoutenance
             button.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                Rectangle rect = new Rectangle(0, 0, button.Width - 1, button.Height - 1);
-
-                using (GraphicsPath path = UITheme.RoundedRect(rect, 10))
-                {
+                using (GraphicsPath path = UITheme.RoundedRect(new Rectangle(0, 0, button.Width - 1, button.Height - 1), 10))
                     button.Region = new Region(path);
-                }
             };
 
-            button.MouseEnter += (s, e) =>
-            {
-                button.BackColor = hoverColor;
-            };
-
-            button.MouseLeave += (s, e) =>
-            {
-                button.BackColor = normalColor;
-            };
+            button.MouseEnter += (s, e) => button.BackColor = hoverColor;
+            button.MouseLeave += (s, e) => button.BackColor = normalColor;
         }
 
         private void ApplyOutlineButtonStyle(Button button)
@@ -213,11 +181,8 @@ namespace AppSoutenance
                 using (GraphicsPath path = UITheme.RoundedRect(rect, 10))
                 {
                     button.Region = new Region(path);
-
                     using (Pen pen = new Pen(UITheme.BorderColor, 2))
-                    {
                         e.Graphics.DrawPath(pen, path);
-                    }
                 }
             };
 
@@ -238,7 +203,6 @@ namespace AppSoutenance
         {
             if (_isLoading) return;
 
-            // Validation
             _validator.ClearErrors();
 
             bool isValid = true;
@@ -246,9 +210,7 @@ namespace AppSoutenance
             isValid &= _validator.RequiredField(txtPassword, "Mot de passe");
 
             if (!string.IsNullOrWhiteSpace(txtEmail.Text))
-            {
                 isValid &= _validator.ValidEmail(txtEmail);
-            }
 
             if (!isValid)
             {
@@ -256,7 +218,6 @@ namespace AppSoutenance
                 return;
             }
 
-            // Authentification
             SetLoading(true);
 
             try
@@ -279,9 +240,8 @@ namespace AppSoutenance
             }
             catch (Exception ex)
             {
-                var innerMsg = ex.InnerException?.Message ?? "Aucun detail";
                 ShowError("Erreur de connexion. Verifiez votre connexion a la base de donnees.");
-                System.Diagnostics.Debug.WriteLine($"Erreur: {ex.Message}\nDetails: {innerMsg}");
+                System.Diagnostics.Debug.WriteLine($"Erreur: {ex.Message}\nDetails: {ex.InnerException?.Message}");
             }
             finally
             {
@@ -292,9 +252,7 @@ namespace AppSoutenance
         private void btnCancel_Click(object sender, EventArgs e)
         {
             if (MessageHelper.ConfirmExit())
-            {
                 Application.Exit();
-            }
         }
 
         private void SetLoading(bool loading)
@@ -312,8 +270,8 @@ namespace AppSoutenance
             lblError.Text = message;
             lblError.Visible = true;
 
-            // Animation de secousse subtile
-            var originalLocation = pnlEmail.Location;
+            var originalEmailLoc = pnlEmail.Location;
+            var originalPasswordLoc = pnlPassword.Location;
             var timer = new Timer { Interval = 50 };
             int count = 0;
 
@@ -324,13 +282,13 @@ namespace AppSoutenance
 
                 if (count <= 4)
                 {
-                    pnlEmail.Location = new Point(originalLocation.X + offset, originalLocation.Y);
-                    pnlPassword.Location = new Point(pnlPassword.Location.X + offset, pnlPassword.Location.Y);
+                    pnlEmail.Location = new Point(originalEmailLoc.X + offset, originalEmailLoc.Y);
+                    pnlPassword.Location = new Point(originalPasswordLoc.X + offset, originalPasswordLoc.Y);
                 }
                 else
                 {
-                    pnlEmail.Location = originalLocation;
-                    pnlPassword.Location = new Point(0, 290);
+                    pnlEmail.Location = originalEmailLoc;
+                    pnlPassword.Location = originalPasswordLoc;
                     timer.Stop();
                 }
             };
@@ -364,7 +322,6 @@ namespace AppSoutenance
 
         private void fmrConnection_Load(object sender, EventArgs e)
         {
-            // Animation fade-in
             this.Opacity = 0;
             var timer = new Timer { Interval = 15 };
             timer.Tick += (s, args) =>
@@ -379,22 +336,21 @@ namespace AppSoutenance
             };
             timer.Start();
 
-            // Centrer le panel principal
-            CenterMainPanel();
+            CenterCard();
         }
 
-        private void CenterMainPanel()
+        private void CenterCard()
         {
-            pnlMain.Location = new Point(
-                (this.ClientSize.Width - pnlMain.Width) / 2,
-                (this.ClientSize.Height - pnlMain.Height - 40) / 2
+            pnlCard.Location = new Point(
+                (this.ClientSize.Width - pnlCard.Width) / 2,
+                (this.ClientSize.Height - pnlCard.Height) / 2 - 15
             );
         }
 
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);
-            CenterMainPanel();
+            CenterCard();
         }
     }
 }
